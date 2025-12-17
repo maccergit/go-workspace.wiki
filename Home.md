@@ -1,23 +1,16 @@
 # Welcome to the go-workspace wiki!
 
-| Section | Content |
-| :--- | :--- |
-| **Getting Started** | **Prerequisites** (Go 1.18+), **Cloning the Repo**. |
-| **How to Build & Run** | Detailed steps for running the executable (`go run ./greetings <name>`). |
-| **Go Feature Deep Dives** | Detailed notes on each feature you listed in your top-level comment: |
-| | **1. Exporting Rules:** Go's public/private rules based on capitalization. |
-| | **2. Error Handling:** A deeper look at returning multiple values and why Go uses `error` interfaces instead of exceptions. |
-| | **3. The Go Workspace (`go.work`):** Explanation of why you used a workspace for module management. |
-| | **4. Control Flow:** Detailed explanation of "if with initialization" and the "early exit" pattern. |
+This wiki will document my exploration of Go - along with details about each module in repo.  Note that much of this is being done with the assistance of the Gemini AI - but everything is vetted and edited by me (code, wiki text, etc...).
 
-Once you have created these files locally, remember to stage, commit, and push them to GitHub!
+## Environment
 
-```bash
-# 1. Stage the new files
-git add README.md LICENSE
+Based on recommendations by the AI, I am using Visual Studio Code for my IDE.  While my experience is mainly in Eclipse, it looks like Eclipse support for Go is not as well maintained as the Go support in VS Code.
 
-# 2. Commit
-git commit -m "docs: Add README and LICENSE for project clarity"
+Of course, GutHub is my repository - although it looks like we end up using the command line for Git more than I am used to doing in Eclipse.
 
-# 3. Push
-git push
+To keep the Go projects together, but keep the various modules separate, the AI suggested a layout called a "monorepo" - where each module is subdirectory under a root directory for all the Go work.
+
+## Modules
+
+### greetings
+A "hello world" style standalone program on steroids.  Shows some of the easier Go syntax and idioms, and is a gentle introduction to Go.
