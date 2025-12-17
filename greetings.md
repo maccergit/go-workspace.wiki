@@ -35,16 +35,71 @@ go mod tidy
 ```
 ## Go Features
 
+### Package And Imports
+Just like Java, the first non-blank, non-comment line needs to be a "package" statement.  Unlike Java, it's not a dotted name that needs to be unique - the uniqueness comes from the go.mod file, so the package is just a single lower-case name (no underscores, dots, camel-case, etc...), and should match the name of the directory (all files in the directory should all be the same package).
+
+"import" is a keyword that provides the list of modules that will export functionality to your code.  Note that they are inside quotes, are inside parentheses, and are not separated by commas (these are common things to mess up, and can result in strange compiler errors).  A strong indication that the import is incorrect is when autocomplete does not work as expected.  The modules are the full, unique, "remote" name of the modules - if the module is also in go.work, the resolver will use the local module to replace the remote call - other remote calls will resolve by pulling in the remote module.  Note that there are details that can lead to surprises down the road - local cache being used in preference to remote modules, new versions requiring new module paths (Go requires incompatible versions to be treated as distinct modules, to avoid "version hell"), and checksums of modules.
+
+A Go requirement is that public symbols **must** start with a capital letter - and private symbols start with a lower-case character.
+
+### Multiple Return Values
+Unlike Java and C/C++, Go supports functions that return multiple return values - the convention is that the last return value is an error that should be checked after the call, and returning more than three or four values is considered a "bad smell" (consider returning a structured value).  This convention is because Go does not support throwing exceptions (unlike Java and C++).
+
+Multiple return values are handled via a form of multiple assignment:
+```go
+a, b, err := func(parms)
+```
+This also shows defining and initializing the variables "a", "b", and "err" - the types are inferred by the return types from the function declaration.  And if one of these variables is not used, the compiler will throw an error - this helps make sure the programmer does not forget to check the error condition.  Sometimes, a value is not needed - but it has to be used.  In this case, the special variable "_" can be used for a variable whose value will be ignored - it explicitly indicates the value will be ignored.
+
+### Type Inference
+When a variable is initialized with the ":=" operator, it can use "type inference" to determine the data type - not just when getting return values from a function, but any time the variable is created and initialized.  Go is very strongly typed - and there are no generic types (like "void *").  There are other times where Go can use type inference - but this is the most common use.
+
+### Automatic Semicolon Insertion (ASI)
+Go statements are actually terminated with the ";" character (like Java or C/C++).  However, Go will automatically add a semicolon at the end of the line, before the next line - this reduces the amount of "noise" in the code.  It's not just a convenience - it's a Go requirement.  However, it can require avoiding line breaks, so that Go does not insert a semicolon before the end of a statement.
+
+For example, in Java, this is legal:
+```Java
+if (a < 5)
+{
+  do something
+}
+```
+However, the equivalent spacing in Go throws a compiler error:
+```go
+if a < 5
+{
+  do something
+}
+```
+because Go puts a semicolon after the "5", and then sees a naked block of code.  Instead, this forces the K&R standard blocks:
+```go
+if a < 5 {
+  do something
+}
+```
+It also produces another oddity - the requirement for a trailing comma at the end of lists:
+```go
+fruits := []string {
+  "apple",
+  "pear",
+  "grape", // <----- the trailing comma is _required_, otherwise Go puts in a semicolon
+}
+```
+Here, we also see that we can create a list of strings without providing a size - the size is determined by the initial list.  However, you do need to provide the type, as it would be ambiguous if the type should be "string[]" or "interface[]".
+
+### If With Init Pattern
+Combing these together, we can easily check return status with the "if-with-init" pattern:
+```go
+if value, err := func(parms); err == nil {
+  // do something with "value" - call was OK
+} else {
+  // handle "err" - call failed
+}
+```
+Note that "value" and "err" are only in scope over the if-else blocks.  If the code in the blocks would be too complex, it should be refactored into a separate function call - we see this in the "greetings" code.
 ```go
 /*
-Simple program to show some unique Go elements :
-- package and imports - note that elements with a first Capital letter are public
-(this is a Go requirement - not simply a convention)
-- mutiple return values - last value is typically an error status, as Go does not
-have exceptions.
-- "if with initialization" - common idiom used to check error condition after a call.
-- Automatic Semicolon Insertion (ASI)
-- Type inference with := operator.
+Simple program to show some unique Go elements:
 */
 
 package main
