@@ -12,5 +12,5 @@ To keep the Go projects together, but keep the various modules separate, the AI 
 
 ## Modules
 
-### greetings
+### [greetings](https://github.com/maccergit/go-workspace/wiki/greetings)
 A "hello world" style standalone program on steroids.  Shows some of the easier Go syntax and idioms, and is a gentle introduction to Go.  Currently, the only module in this repo.
