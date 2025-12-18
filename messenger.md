@@ -136,7 +136,7 @@ Go includes its own toolchain, so that compiling, linking, running, etc... are m
 ```bash
 go run .
 ```
-The code should compile and execute, showing the default message (since we did not pass an argument on the command line).  If you run it again, it should be a bit faster, as Go caches the build artifacts and compares them against the source - if the source has not changed, it uses the cached version.  It then runs a temporary executable so you can test the code.
+The code should compile and execute, showing the default message (since we did not pass an argument on the command line).  If you run it again, it should be a bit faster, as Go caches the build artifacts and compares them against the source - if the source has not changed, it uses the cached version.  It then runs a temporary executable so you can test the code.  Note that `go run main.go` would not work, as it would only compile the main code - using "." tells Go to compile all the files in the package.
 
 To build an executable file, use:
 ```bash
