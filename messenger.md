@@ -26,3 +26,63 @@ go mod init maccergit/go-workspace/messenger
 cd ..
 go work use ./messenger
 ```
+
+## The Application
+
+This will be a broadcast application that sends a message to a list of receivers.  In this simple application, the receivers will be either SMTP email or SMS phone message receivers, and we will start by mocking both types of receivers.  Thus, we will be able to see polymorphism as implemented in Go, by using code written against a common interface that has a different implementation for each implementor of the interface.
+
+### The package
+
+Since this will be an application, and not a library, the package must be "main".  For this simple application, we will put all the file in the same directory - and Go requires all files in the same directory to be in the same package, so we will start with all the files in the same "main" package.
+
+### The interface
+
+All the implementations will satisfy this interface.  In Go, interfaces can only contain method signatures (private ones are only visible in the same package).  Go supports "compile time duck typing" - when a variable is defined to be the interface type, and is then loaded with struct data, the compiler checks to see if the struct type satisfies the interface - and throws an error if it does not.
+
+```go
+// messenger/notifier.go
+package main
+
+// Notifier defines the "Contract" for any messaging service.
+type Notifier interface {
+	Send(message string) error
+}
+```
+
+### Mock implementations
+
+We start with mocks of the SMTP and SMS receiver types.  They will implement the interface - not that there is no obvious, direct link to the interface above (unlike the "implements" keyword in Java) - they tied to the interface simply by implementing it.  However, unlike dynamic languages (like Python or JavaScript), this is verified at compile time and not at run time.
+
+Since it's possible for an implementation to fail to implement the desired interface (by accident), a neat trick is to include a throw away line of code that stores an instance of the struct as the desired interface - if there is a problem, the compiler will catch it in the implementation code, rather than later in the main code.  This also help declare the intent to implement a particular interface.  For efficiency purposes, we use "nil" (the empty pointer), cast it to be the correct pointer type, and then put it into a Notifier variable - since the variable name is "_", Go knows we intend to throw the variable away.
+
+C/C++ programmers are probably confused here - it looks like we are putting a pointer type into a non-pointer variable.  However, Go interfaces are smart - they are actually structs that contain a pointer to the implementation code, and a pointer to the data.  When passed a pointer, they know to copy the pointer data - and when passed a value, Go copies the data to a temporary area, and then uses the pointers to that temporary area.
+
+```go
+// messenger/mocks.go
+package main
+
+import "fmt"
+
+// These lines ensure at compile-time that our mocks satisfy the Notifier interface.
+// If the interface changes, these lines will cause a compiler error here.
+var _ Notifier = (*MockEmail) (nil)
+var _ Notifier = (*MockSMS) (nil)
+
+type MockEmail struct {
+	Address string
+}
+
+func (m MockEmail) Send(msg string) error {
+	fmt.Printf("[MOCK EMAIL] To: %s | Message: %s\n", m.Address, msg)
+	return nil
+}
+
+type MockSMS struct {
+	Number string
+}
+
+func (m MockSMS) Send(msg string) error {
+	fmt.Printf("[MOCK SMS] To: %s | Message: %s\n", m.Number, msg)
+	return nil
+}
+```
