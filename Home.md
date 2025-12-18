@@ -17,5 +17,5 @@ To keep the Go projects together, but keep the various modules separate, the AI 
 ### [greetings](https://github.com/maccergit/go-workspace/wiki/greetings)
 A "hello world" style standalone program on steroids.  Shows some of the easier Go syntax and idioms, and is a gentle introduction to Go.
 
-### messenger
+### [messenger](https://github.com/maccergit/go-workspace/wiki/messenger)
 A set of modules that run as a program that shows more advanced Go concepts (duck typing, polymorphism, modularity).  Also includes instructions on how to set up a new module in the workspace.
