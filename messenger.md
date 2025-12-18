@@ -129,3 +129,17 @@ func main() {
 	fmt.Println("--- Broadcast Complete ---")
 }
 ```
+
+### Running the application
+
+Go includes its own toolchain, so that compiling, linking, running, etc... are much easier.  When in the project directory, do the following to compile and run the code:
+```bash
+go run .
+```
+The code should compile and execute, showing the default message (since we did not pass an argument on the command line).  If you run it again, it should be a bit faster, as Go caches the build artifacts and compares them against the source - if the source has not changed, it uses the cached version.  It then runs a temporary executable so you can test the code.
+
+To build an executable file, use:
+```bash
+go build .
+```
+and there will be an executable file left in the directory.  Note that this is "fat binary", linked with all the support routines - it's larger than many people expect, but is completely standalone and does not require any external support libraries.
