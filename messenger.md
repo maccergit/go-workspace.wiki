@@ -143,3 +143,61 @@ To build an executable file, use:
 go build .
 ```
 and there will be an executable file left in the directory.  Note that this is "fat binary", linked with all the support routines - it's larger than many people expect, but is completely standalone and does not require any external support libraries.
+
+### Stub the actual implementation classes
+
+The next step is to add the actual implementation classes that will actually send email or SMS messages.  However, as a small step, this will start as stub classes that display a different message.  And since the SMS will be implemented as an email-to-SMS gateway, it can be viewed as having much of the same functionality, with additions.  While Go does not support inheritance, it does have built in support for composition.  When a struct is embedded into another struct, its interface is promoted (not nested), so the resulting interface is the union of the composed interfaces.
+
+```go
+// messenger/actual.go
+package main
+
+import "fmt"
+
+var _ Notifier = (*ActualEmail)(nil)
+var _ Notifier = (*Email2SMS)(nil)
+
+type ActualEmail struct {
+	SMTPServer string
+}
+
+func (e ActualEmail) Send(msg string) error {
+	fmt.Printf("[REAL EMAIL] Sending via %s: %s\n", e.SMTPServer, msg)
+	return nil
+}
+
+type Email2SMS struct {
+	ActualEmail // no field name, just type - signatures are promoted
+	Gateway     string
+}
+```
+
+We can then add these new Notifiers to the list in the main code:
+
+```go
+	recipients := []Notifier{
+		MockEmail{Address: "boss@example.com"},
+		MockEmail{Address: "hr@example.com"},
+		MockSMS{Number: "555-0101"},
+		MockSMS{Number: "555-0999"},
+		ActualEmail{SMTPServer: "smtp.gmail.com"},
+		Email2SMS{
+			ActualEmail: ActualEmail{SMTPServer: "smtp.provider.com"},
+			Gateway:     "vtext.com",
+		},
+	}
+```
+
+which then produces output for all the different Notifiers in the list:
+
+```
+go run .
+--- Broadcasting: Default Broadcast: Hello from the Go Workspace! ---
+[MOCK EMAIL] To: boss@example.com | Message: Default Broadcast: Hello from the Go Workspace!
+[MOCK EMAIL] To: hr@example.com | Message: Default Broadcast: Hello from the Go Workspace!
+[MOCK SMS] To: 555-0101 | Message: Default Broadcast: Hello from the Go Workspace!
+[MOCK SMS] To: 555-0999 | Message: Default Broadcast: Hello from the Go Workspace!
+[REAL EMAIL] Sending via smtp.gmail.com: Default Broadcast: Hello from the Go Workspace!
+[REAL EMAIL] Sending via smtp.provider.com: Default Broadcast: Hello from the Go Workspace!
+--- Broadcast Complete ---
+```
