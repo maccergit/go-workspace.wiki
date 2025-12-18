@@ -2,6 +2,8 @@
 
 This wiki will document my exploration of Go - along with details about each module in repo.  Note that much of this is being done with the assistance of the Gemini AI - but everything is vetted and edited by me (code, wiki text, etc...).
 
+The audience is an experienced Java, C/C++, or Python programmer - this does not teach how to program.
+
 ## Environment
 
 Based on recommendations by the AI, I am using Visual Studio Code for my IDE.  While my experience is mainly in Eclipse, it looks like Eclipse support for Go is not as well maintained as the Go support in VS Code.
@@ -13,4 +15,7 @@ To keep the Go projects together, but keep the various modules separate, the AI 
 ## Modules
 
 ### [greetings](https://github.com/maccergit/go-workspace/wiki/greetings)
-A "hello world" style standalone program on steroids.  Shows some of the easier Go syntax and idioms, and is a gentle introduction to Go.  Currently, the only module in this repo.
+A "hello world" style standalone program on steroids.  Shows some of the easier Go syntax and idioms, and is a gentle introduction to Go.
+
+### messenger
+A set of modules that run as a program that shows more advanced Go concepts (duck typing, polymorphism, modularity).  Also includes instructions on how to set up a new module in the workspace.
