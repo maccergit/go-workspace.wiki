@@ -86,3 +86,46 @@ func (m MockSMS) Send(msg string) error {
 	return nil
 }
 ```
+
+### The main program
+
+The first pass of the main program pulls the message from the command line.  In a simple case like this (a single argument), we just try to pull it from "os.Args" - an exported variable.  Since there is no function call or error code, we do simple parsing with a plain old "if" condition.  The next project will show a slightly more sophisticated parser in a modified version of this project.
+
+This first pass then sets up a slice (aka "list") of mock objects  Note that we declare the slice to contain the Notifier type - this prevents the rest of the code from having access to the implementation details (coding against the interface, and not against the concrete class).  We also initialize the objects using named initialization - positional initialization is also allowed, but using names future proofs the code.
+
+The loop then loops over the implementations - but here, we are forced to code against the interface, and use polymorphism to determine what implementation function will get called.  This is fantastic, because when we add more implementations later on, we don't need to change this loop at all to handle the new implementations.
+
+```go
+// messenger/main.go
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	// If no argument is provided, we use a sensible default.
+	message := "Default Broadcast: Hello from the Go Workspace!"
+	if len(os.Args) > 1 {
+		message = os.Args[1]
+	}
+
+	recipients := []Notifier {
+		MockEmail {Address: "boss@example.com"},
+		MockEmail {Address: "hr@example.com"},
+		MockSMS {Number: "555-0101"},
+		MockSMS {Number: "555-0999"},
+	}
+
+	fmt.Printf("--- Broadcasting: %s ---\n", message)
+
+	for _, recipent := range recipients {
+		if err := recipent.Send(message); err != nil {
+			fmt.Printf("Error sending message: %v\n", err)
+		}
+	}
+
+	fmt.Println("--- Broadcast Complete ---")
+}
+```
