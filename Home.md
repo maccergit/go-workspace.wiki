@@ -2,7 +2,7 @@
 
 This wiki will document my exploration of Go - along with details about each module in repo.  Note that much of this is being done with the assistance of the Gemini AI - but everything is vetted and edited by me (code, wiki text, etc...).
 
-The audience is an experienced Java, C/C++, or Python programmer - this does not teach how to program.
+The audience is an experienced Java, C/C++, or Python programmer using a bash shell - this does not teach how to program, nor does it discuss how to use Go in Windows.
 
 ## Environment
 
