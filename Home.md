@@ -12,7 +12,7 @@ Of course, GutHub is my repository - although it looks like we end up using the 
 
 To keep the Go projects together, but keep the various modules separate, the AI suggested a layout called a "monorepo" - where each module is subdirectory under a root directory for all the Go work.
 
-## Modules
+## Projects
 
 ### [greetings](https://github.com/maccergit/go-workspace/wiki/greetings)
 A "hello world" style standalone program on steroids.  Shows some of the easier Go syntax and idioms, and is a gentle introduction to Go.
