@@ -208,8 +208,26 @@ In order to actually send data over the network, we need an SMTP relay that can 
 
 #### Gmail
 
-By [signing up for a free gmail account](accounts.google.com/signup), a user can send emails from their account, and gmail will relay those emails.  There are some hoops to jump through to make this work, as gmail wants to be sure the account is being used by the authorized user.  Signing up for gmail requires coming up with an account name and providing a password - but Google (who runs gmail) likes users to have 2-factor authentication, and programs don't really play well with that.  However, on the Google account page, a search for "App" will usually show "Application Password" as an option - you will provide the name of the application (use something descriptive like "Messenger Go Project"), at which point the "Create" button will be available - create a 16 character password (the spaces are just to make it easier to read - don't include the spaces) that you should save (if you lose it, you will need to create a new one).
+> By [signing up for a free gmail account](https://accounts.google.com/signup), a user can send emails from their account, and gmail will relay those emails.  There are some hoops to jump through to make this work, as gmail wants to be sure the account is being used by the authorized user.  Signing up for gmail requires coming up with an account name and providing a password - but Google (who runs gmail) likes users to have 2-factor authentication, and programs don't really play well with that.  However, on the Google account page, a search for "App" will usually show "Application Password" as an option - you will provide the name of the application (use something descriptive like "Messenger Go Project"), at which point the "Create" button will be available - create a 16 character password (the spaces are just to make it easier to read - don't include the spaces) that you should save (if you lose it, you will need to create a new one).
 
-#### [ethereal.email](ethereal.email)
+#### [ethereal.email](https://ethereal.email)
 
-This is an SMTP email simulation - you can send emails to it as if it were an SMTP relay, but the emails are never sent to their destination.  Instead, they are stored for a few hours (so you can view the results) and then deleted.  It's a free service - you need to ask for an account (you don't provide any information), and it will generate a username and password for you to use to authenticate when sending email (it's also what you use to view the saved results).
+> This is an SMTP email simulation - you can send emails to it as if it were an SMTP relay, but the emails are never sent to their destination.  Instead, they are stored for a few hours (so you can view the results) and then deleted.  It's a free service - you need to ask for an account (you don't provide any information), and it will generate a username and password for you to use to authenticate when sending email (it's also what you use to view the saved results).
+
+While plain SMTP uses no encryption on port 25, this tends not to work for testing due to extra security added by email servers.  Instead, authenticated SMTP over SSL on port 587 is used.  Once you have an account on an SMTP end point, it can be tested by using the "curl" command line utility:
+
+```bash
+curl --url 'smtp://smtp.gmail.com:587' \
+  --ssl-reqd \
+  --user 'your_gmail@gmail.com:your_16char_password' \
+  --mail-from 'your_gmail@gmail.com' \
+  --mail-rcpt 'your_gmail@gmail.com' \
+  --upload-file - <<EOF
+From: your_gmail@gmail.com
+To: your_gmail@gmail.com
+Subject: Real Notification
+This is a real email from the command line.
+EOF
+```
+
+In this case, we are sending from out gmail account back to our gmail account - it will be very fast!  The address in each line is important - the one with the password is used for server authentication, the next two lines are used by the server to determine where the mail is from and where it should be delivered, and the ones in the body are parsed by the mail reader (the reader never gets the other metadata).
