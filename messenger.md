@@ -201,3 +201,5 @@ go run .
 [REAL EMAIL] Sending via smtp.provider.com: Default Broadcast: Hello from the Go Workspace!
 --- Broadcast Complete ---
 ```
+
+### SMTP basics
