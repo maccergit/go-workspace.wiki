@@ -230,4 +230,27 @@ This is a real email from the command line.
 EOF
 ```
 
-In this case, we are sending from out gmail account back to our gmail account - it will be very fast!  The address in each line is important - the one with the password is used for server authentication, the next two lines are used by the server to determine where the mail is from and where it should be delivered, and the ones in the body are parsed by the mail reader (the reader never gets the other metadata).
+```bash
+curl --url 'smtp://smtp.ethereal.email:587' \
+  --ssl-reqd \
+  --user 'your_ethereal_user:your_ethereal_pass' \
+  --mail-from 'test@example.com' \
+  --mail-rcpt 'test@example.com' \
+  --upload-file - <<EOF
+From: test@example.com
+To: test@example.com
+Subject: Ethereal Test
+This is a fake email for testing!
+EOF
+```
+
+In this case, we are sending from out gmail account back to our gmail account - it will be very fast!  The address in each line is important - the one with the password is used for server authentication, the next two lines are used by the server to determine where the mail is from and where it should be delivered, and the ones in the body are parsed by the mail reader (the reader never gets the other metadata).  Note that if you try to use a non-gmail address in your "--mail-from" with the gmail server, it will probably reject the email (the recipient can be any address, and gmail will try to deliver it to that address).  Also, if the "--mail-from" (MTA header) and the "From:" (mail body) don't match, then the mail reader may flag the email as "phishing", "suspect", or "spam".  Note that ethereal.email does not care about any of these addresses - as long as the authorization is OK, it will consume the email.
+
+### Environment Variables
+
+We should never hard code user names or passwords where they might be visible.  While a best practice is to use certificates, a simple approach on a non-shared system is to use environment variables.  Here, we will use the following environment variables : 
+
+GMAIL_ACCOUNT
+GMAIL_PASS
+ETH_EMAIL_ACCOUNT
+ETH_EMAIL_PASS
