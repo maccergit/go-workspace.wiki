@@ -203,3 +203,13 @@ go run .
 ```
 
 ### SMTP basics
+
+In order to actually send data over the network, we need an SMTP relay that can accept an SMTP connection, accept the email over the connection, and (theoretically) forward the email to the receiver - the SMTP server effectively acts like the post office for email.  However, most SMTP servers have security measures in place to prevent email spoofing - the will usually only accept email requests from registered users that they know - so when an email comes from "gmail.com", you know it really came from that domain and was not relayed from another domain.  Likewise, many also have authentication requirements to verify the user.  This can be a pain for testing - but there are a couple solutions (one delivers the complete email experience, the other is a good simulation):
+
+#### Gmail
+
+By [signing up for a free gmail account](accounts.google.com/signup), a user can send emails from their account, and gmail will relay those emails.  There are some hoops to jump through to make this work, as gmail wants to be sure the account is being used by the authorized user.  Signing up for gmail requires coming up with an account name and providing a password - but Google (who runs gmail) likes users to have 2-factor authentication, and programs don't really play well with that.  However, on the Google account page, a search for "App" will usually show "Application Password" as an option - you will provide the name of the application (use something descriptive like "Messenger Go Project"), at which point the "Create" button will be available - create a 16 character password (the spaces are just to make it easier to read - don't include the spaces) that you should save (if you lose it, you will need to create a new one).
+
+#### [ethereal.email](ethereal.email)
+
+This is an SMTP email simulation - you can send emails to it as if it were an SMTP relay, but the emails are never sent to their destination.  Instead, they are stored for a few hours (so you can view the results) and then deleted.  It's a free service - you need to ask for an account (you don't provide any information), and it will generate a username and password for you to use to authenticate when sending email (it's also what you use to view the saved results).
