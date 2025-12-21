@@ -12,6 +12,8 @@ Of course, GutHub is my repository - although it looks like we end up using the 
 
 To keep the Go projects together, but keep the various modules separate, the AI suggested a layout called a "monorepo" - where each module is subdirectory under a root directory for all the Go work.
 
+Some of these projects use web sites suggested by the AI for testing - at the time of this writing, they are available for free use (although they often provide additional services or functionality for a fee, the free level is more than sufficient for these explorations).  I have NO affiliation with these services - and you should verify them and make sure you are comfortable with them before using them.  [caveat emptor](https://en.wikipedia.org/wiki/Caveat_emptor) - if you use them and get a horrible computer virus that shuts down the world, it's your own fault.  The same goes for the code in these projects - these are personal projects with little consequence if the code crashes - so be careful if you use this code.  While I try to write professional quality code, I also don't spend a lot of time trying to make it "bullet proof".
+
 ## Projects
 
 ### [greetings](https://github.com/maccergit/go-workspace/wiki/greetings)
