@@ -261,4 +261,4 @@ Once these variables are set (with "export" - consider adding them to .bashrc to
 
 Originally, I had thought of adding an Email2SMS notifier - but it turns out that all the phone service providers have eliminated their free email-to-SMS bridges, and the remaining email-to-SMS bridges providers charge a fee for the service.  Instead, we'll add HTTP notifications, and use testing sites to see the results.
 
-Asking the AI about sites that can be used to test HTTP notifications turned up a couple - [text](url) and [text](url).  I have no affiliation with these sites - you should check them out and make sure you are comfortable using them - "[caveat emptor](https://en.wikipedia.org/wiki/Caveat_emptor)" - if you use them and end up getting a terrible computer virus that shuts down the world, it's your own fault.
+Asking the AI about sites that can be used to test HTTP notifications turned up a couple - [webhook.site](http://webhook.site) and [ntfy.sh](http://ntfy.sh).
