@@ -246,6 +246,10 @@ EOF
 
 In this case, we are sending from out gmail account back to our gmail account - it will be very fast!  The address in each line is important - the one with the password is used for server authentication, the next two lines are used by the server to determine where the mail is from and where it should be delivered, and the ones in the body are parsed by the mail reader (the reader never gets the other metadata).  Note that if you try to use a non-gmail address in your "--mail-from" with the gmail server, it will probably reject the email (the recipient can be any address, and gmail will try to deliver it to that address).  Also, if the "--mail-from" (MTA header) and the "From:" (mail body) don't match, then the mail reader may flag the email as "phishing", "suspect", or "spam".  Note that ethereal.email does not care about any of these addresses - as long as the authorization is OK, it will consume the email.
 
+### Email implementation
+
+Now we are ready to implement the code to send emails.  The first thing to note is any SMTP override will probably need both the fully qualified account info (account name and server name - and often the account name is an email address) and a password.  Also, we need a Target email address.  Also, parsing the SMTP server string has lots of opportunities to throw an error - so let's put that in a helper method.  Once we have all the pieces, we can set up the mail data and then call a library routine to send the email.
+
 ### Environment Variables
 
 We should never hard code user names or passwords where they might be visible.  While a best practice is to use certificates, a simple approach on a non-shared system is to use environment variables.  Here, we will use the following environment variables : 
@@ -257,8 +261,135 @@ We should never hard code user names or passwords where they might be visible.  
 
 Once these variables are set (with "export" - consider adding them to .bashrc to make them persist, or a config script), they can be used by the main program as defaults - or overridden by the Notifier object.  Also note that some email servers will allow for some slop - they may accept the SMTP server name without the "smtp." prefix - this is typically the root web server name, but access on port 587 may get routed to the correct SMTP server (or not - depending on how strict the server is configured).
 
+This use of the environment variables can be done in the helper function that parses the SMTP server config.  This is currently defined as a helper function - but if it turns out its not something that will be used anywhere else, it could be refactored into a method on the ActualEmail type so that we don't need to pass in the values:
+
+```go
+package main
+
+import (
+	"fmt"
+	"net/smtp"
+	"os"
+	"strings"
+)
+
+var _ Notifier = (*ActualEmail)(nil)
+var _ Notifier = (*Email2SMS)(nil)
+
+type ActualEmail struct {
+	SmtpOverride string // format: user@host:port (or user@domain@host:port)
+	SmtpPass     string // ignored unless SmtpOverride is used
+	Target       string
+}
+
+func parseSmtpConfig(smtpConfig string, smtpPass string) (user string, hostConfig string, pass string, err error) {
+	if smtpConfig == "" {
+		smtpConfig = os.Getenv("SMTP_ACCOUNT")
+		smtpPass = os.Getenv("SMTP_PASS")
+	}
+
+	if smtpConfig == "" {
+		return "", "", "", fmt.Errorf("configuration error: no SMTP config found (struct or env)")
+	}
+
+	if smtpPass == "" {
+		return "", "", "", fmt.Errorf("auth error: no SMTP password found for '%s'", smtpConfig)
+	}
+
+	lastAtIndex := strings.LastIndex(smtpConfig, "@")
+
+	if lastAtIndex == -1 {
+		return "", "", "", fmt.Errorf("invalid config format: %s (missing @)", smtpConfig)
+	}
+
+	return smtpConfig[:lastAtIndex], smtpConfig[lastAtIndex+1:], smtpPass, nil
+}
+
+// Send satisfies the Notifier interface
+func (e ActualEmail) Send(msg string) error {
+	user, host, pass, err := parseSmtpConfig(e.SmtpOverride, e.SmtpPass)
+	if err != nil {
+		return err
+	}
+
+	hostParts := strings.Split(host, ":")
+	server := hostParts[0]
+	port := "587"
+	if len(hostParts) > 1 {
+		port = hostParts[1]
+	}
+
+	auth := smtp.PlainAuth("", user, pass, server)
+	addr := fmt.Sprintf("%s:%s", server, port)
+	header := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: Go Messenger Alert\r\n\r\n", user, e.Target)
+	body := []byte(header + msg)
+
+	if err := smtp.SendMail(addr, auth, user, []string{e.Target}, body); err != nil {
+		return fmt.Errorf("delivery failed to %s: %w", e.Target, err)
+	}
+
+	fmt.Printf("[EMAIL] Successfully sent to %s\n", e.Target)
+	return nil
+}
+
+type Email2SMS struct {
+	ActualEmail // no field name, just type - signatures are promoted
+	Gateway     string
+}
+```
+
+And now we can update the main code to send emails to valid email addresses.  When we run it, we should see emails arrive at those addresses:
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	// If no argument is provided, we use a sensible default.
+	message := "Default Broadcast: Hello from the Go Workspace!"
+	if len(os.Args) > 1 {
+		message = os.Args[1]
+	}
+
+	recipients := []Notifier{
+		MockEmail{Address: "boss@example.com"},
+		MockEmail{Address: "hr@example.com"},
+		MockSMS{Number: "555-0101"},
+		MockSMS{Number: "555-0999"},
+		ActualEmail{Target: "your_gmail_address@gmail.com"},
+		ActualEmail{
+			Target:       "example@example.com",
+			SmtpOverride: "kendrick71@ethereal.email@smtp.ethereal.email",  // Use the email you got from ethereal.email
+			SmtpPass:     "P8fFs2Xy2ChMfGJ8Zs",                             // Use the password you got from ethereal.email
+		},
+	}
+
+	fmt.Printf("--- Broadcasting: %s ---\n", message)
+
+	for _, recipent := range recipients {
+		if err := recipent.Send(message); err != nil {
+			fmt.Printf("Error sending message: %v\n", err)
+		}
+	}
+
+	fmt.Println("--- Broadcast Complete ---")
+}
+```
+
+To be clear - the ethereal.email test case tests the scenario where we are using ethereal.email as our sending post office - and not the destination post office.  Thus, we are asking ethereal.email to send the email to example@example.com, but instead of sending it to the fictitious address, the email is captured by ethereal.email where we can see it and make sure it is properly formatted.
+
+### Remove SMS Notification
+
+Originally, I had thought of adding an Email2SMS notifier - but it turns out that all the phone service providers have eliminated their free email-to-SMS bridges, and the remaining email-to-SMS bridges providers charge a fee for the service.  Rather than leaving this in as dead code, we'll pull it out (I'm leaving in the mock SMS - it's a fine example) - and we note that this means the "actual.go" is now entirely the ActualEmail implementation, so we should change the file name to "email.go".  To do this in a manner that keep git synchronized, we use ```git mv actual.go email.go``` - the file will be renamed in the file system, git will note the move and stage the change, and VS Code will also note the change.  Later, when we push the changes to the remote repo, the remote repo will then be in sync.
+
 ### HTTP Notification
 
-Originally, I had thought of adding an Email2SMS notifier - but it turns out that all the phone service providers have eliminated their free email-to-SMS bridges, and the remaining email-to-SMS bridges providers charge a fee for the service.  Instead, we'll add HTTP notifications, and use testing sites to see the results.
+Instead, we'll add HTTP notifications, and use testing sites to see the results.  Asking the AI about sites that can be used to test HTTP notifications turned up a couple that looked interesting:
 
-Asking the AI about sites that can be used to test HTTP notifications turned up a couple - [webhook.site](http://webhook.site) and [ntfy.sh](http://ntfy.sh).
+#### [webhook.site](http://webhook.site)
+
+#### [ntfy.sh](http://ntfy.sh)
