@@ -392,4 +392,25 @@ Instead, we'll add HTTP notifications, and use testing sites to see the results.
 
 #### [webhook.site](http://webhook.site)
 
+Opening the site will automatically generate and present you with a unique URL that will be valid for seven days (after seven days, the URL is deleted - but you can generate new URLs as needed), and which will capture HTTPS requests sent to that URL - you can then view the details of those requests.  The site also generates a unique destination email address that can also be used for email testing.
+
+Sending an HTTPS GET to the URL will result in a default page that says "you have not set up a default page" - you can configure the URL to return a custom page, send POST requests, and so on - and see the results of running those requests.  Since we are doing notifications, we are not expecting to get data back - so we will be sending POST requests:
+
+```bash
+curl -X POST \
+     -d 'System Alert: The gophers are restless.' \
+     https://webhook.site/bf0b1f13-807e-4fe6-9c9f-8e24c0673af6 # <----- replace this with the URL that was generated for you
+```
+
 #### [ntfy.sh](http://ntfy.sh)
+
+With ntfy.sh, all you need to do is navigate to ```https://nfy.sh/TOPIC_NAME``` to create TOPIC_NAME "on the fly" - and then sending a POST to that same URL will result in that topic notifying anything that subscribes to that topic (such as any web browsers looking at that page).  There are also desktop and phone apps that can listen to a topic - these will also be notified of updates on that topic.  Note that there is no authentication or other way of preventing access to a topic - and the only way to keep other people from accidentally stepping on your topic is to pick a unique topic name.
+
+Example:
+
+1. Browse to ```https://ntfy.sh/this_is_an_ntfy_test``` - the window will show the topic (if desktop notifications are disabled, you might wish to enable them to get the full experience).  Leave the browser window open, and open a command line window.
+2. <div>In the command line, type:
+```bash
+curl -d 'The Go build just finished!' ntfy.sh/this_is_an_ntfy_test
+```
+and notice the notifications that pop up.</div>
