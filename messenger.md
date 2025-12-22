@@ -414,3 +414,92 @@ Example:
 curl -d 'The Go build just finished!' ntfy.sh/this_is_an_ntfy_test
 ```
 and notice the notifications that pop up.</div>
+
+### HTTP Implementation
+
+Since we only need an unauthenticated endpoint for using our test services, we can simply take a URL and the message for the notification.  Of course, a more sophisticated Notifier might need to authenticate and hold a token.  We then use a library call to send the POST message - the only tricky parts here are that the call wants an io.Reader instead of a string, and we need to be sure to close the result that comes back to make sure we don't leak memory.
+
+```go
+// messenger/web.go
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"strings"
+)
+
+// Ensure WebNotifier satisfies the Notifier interface
+var _ Notifier = (*WebNotifier)(nil)
+
+type WebNotifier struct {
+	URL string
+}
+
+// This is what we need to satisfy the Notifier interface
+func (w WebNotifier) Send(msg string) error {
+	resp, err := http.Post(w.URL, "text/plain", strings.NewReader(msg))
+	if err != nil {
+		return fmt.Errorf("web request failed: %w", err)
+	}
+
+	defer resp.Body.Close()
+
+	// In HTTP, a "success" is anything in the 200-299 range.
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return fmt.Errorf("server returned error status: %s", resp.Status)
+	}
+
+	fmt.Printf("[WEB] Successfully notified %s\n", w.URL)
+	return nil
+}
+```
+
+To get the io.Reader object required by the http.Post() call, we simply use strings.NewReader() to wrap the string in an io.Reader to satisfy the required interface.  To enforce closing the response, we use ```defer``` to ensure that no matter what path we take, we close the response before exiting the function - this is a fairly simple function, so we can do it in the same function.  Otherwise, we would refactor the code into a helper function or method to make sure the scope was easy to determine.
+
+We then add our new Notifier type to the list of Notifiers in the main code - note that by programming against the common interface, we don't need to change anything else:
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	// If no argument is provided, we use a sensible default.
+	message := "Default Broadcast: Hello from the Go Workspace!"
+	if len(os.Args) > 1 {
+		message = os.Args[1]
+	}
+
+	recipients := []Notifier{
+		MockEmail{Address: "boss@example.com"},
+		MockEmail{Address: "hr@example.com"},
+		MockSMS{Number: "555-0101"},
+		MockSMS{Number: "555-0999"},
+		ActualEmail{Target: "mcalisterjohnathon@gmail.com"},
+		ActualEmail{Target: "john.mcalister@ricoh-usa.com"},
+		ActualEmail{
+			Target:       "example@example.com",
+			SmtpOverride: "kendrick71@ethereal.email@smtp.ethereal.email",
+			SmtpPass:     "P8fFs2Xy2ChMfGJ8Zs",
+		},
+		WebNotifier{URL: "https://webhook.site/bf0b1f13-807e-4fe6-9c9f-8e24c0673af6"},
+		WebNotifier{URL: "https://ntfy.sh/johnmc_go_test_topic"},
+	}
+
+	fmt.Printf("--- Broadcasting: %s ---\n", message)
+
+	for _, recipent := range recipients {
+		if err := recipent.Send(message); err != nil {
+			fmt.Printf("Error sending message: %v\n", err)
+		}
+	}
+
+	fmt.Println("--- Broadcast Complete ---")
+}
+```
+
+After running the code, not only do the emails get sent, but you should see a notification on the associated web pages (if the ntfy.sh page was up, or you had the associated app running, you should also have gotten a notification) - I noticed the webhook.sh page required a refresh to see the notification POST.
