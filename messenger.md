@@ -479,8 +479,8 @@ func main() {
 		MockEmail{Address: "hr@example.com"},
 		MockSMS{Number: "555-0101"},
 		MockSMS{Number: "555-0999"},
-		ActualEmail{Target: "mcalisterjohnathon@gmail.com"},
-		ActualEmail{Target: "john.mcalister@ricoh-usa.com"},
+		ActualEmail{Target: "your_gmail@gmail.com"},
+		ActualEmail{Target: "your.work@your_work.com"},
 		ActualEmail{
 			Target:       "example@example.com",
 			SmtpOverride: "kendrick71@ethereal.email@smtp.ethereal.email",
@@ -503,3 +503,21 @@ func main() {
 ```
 
 After running the code, not only do the emails get sent, but you should see a notification on the associated web pages (if the ntfy.sh page was up, or you had the associated app running, you should also have gotten a notification) - I noticed the webhook.sh page required a refresh to see the notification POST.
+
+### Using A Config File
+
+We probably should not have our recipients hard-coded into the program - we don't want to change the code every time our recipient list changes.  Since we are using polymorphism, we don't need the recipient types established at compile time - they can be determined at run time.
+
+Imagine a config file that looks like this:
+
+```
+MockEmail|boss@example.com
+MockEmail|hr@example.com
+MockSMS|555-0101
+MockSMS|555-0999
+Email|your_gmail@gmail.com
+Email|your.work@your_work.com
+Email|example@example.com:SmtpOverride=kendrick71@ethereal.email@smtp.ethereal.email:SmtpPass=P8fFs2Xy2ChMfGJ8Zs
+Web|https://webhook.site/bf0b1f13-807e-4fe6-9c9f-8e24c0673af6
+Web|https://ntfy.sh/your_go_test_topic
+```
