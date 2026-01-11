@@ -409,11 +409,11 @@ With ntfy.sh, all you need to do is navigate to ```https://nfy.sh/TOPIC_NAME``` 
 Example:
 
 1. Browse to ```https://ntfy.sh/this_is_an_ntfy_test``` - the window will show the topic (if desktop notifications are disabled, you might wish to enable them to get the full experience).  Leave the browser window open, and open a command line window.
-2. <div>In the command line, type:
-```bash
-curl -d 'The Go build just finished!' ntfy.sh/this_is_an_ntfy_test
-```
-and notice the notifications that pop up.</div>
+2. In the command line, type:
+    ```bash
+    curl -d 'The Go build just finished!' ntfy.sh/this_is_an_ntfy_test
+    ```
+    and notice the notifications that pop up.
 
 ### HTTP Implementation
 
